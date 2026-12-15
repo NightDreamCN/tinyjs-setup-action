@@ -1,0 +1,42 @@
+name: "Tinyjs Setup"
+description: "Just an action to setup tinyjs"
+author: "LateDreamXD"
+
+runs:
+  using: composite
+  steps:
+    - name: Install tinyjs
+      shell: sh
+      if: runner.os == 'Linux'
+      run: |
+        echo ::group::Install tinyjs
+        sudo apt update && sudo apt install libwebkit2gtk-4.1-0
+        curl -fsSL https://tinyjs.app/install | sh
+        echo ::endgroup::
+
+    - name: Install tinyjs
+      shell: sh
+      if: runner.os == 'macOS'
+      run: |
+        echo ::group::Install tinyjs
+        curl -fsSL https://tinyjs.app/install | sh
+        echo ::endgroup::
+
+    - name: Install tinyjs
+      shell: pwsh
+      if: runner.os == 'Windows'
+      run: |
+        echo ::group::Install tinyjs
+        # Install WebView2 Runtime (Evergreen)
+        $bootstrapperUrl = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
+        $installerPath = "$env:TEMP\MicrosoftEdgeWebView2Setup.exe"
+
+        Invoke-WebRequest -Uri $bootstrapperUrl -OutFile $installerPath
+        Start-Process -FilePath $installerPath -ArgumentList "/silent", "/install" -Wait
+
+        # Install tinyjs
+        irm https://tinyjs.app/install.ps1 | iex
+
+        # Add tinyjs to GitHub env path
+        Join-Path $env:LOCALAPPDATA 'tinyjs' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        echo ::endgroup::
